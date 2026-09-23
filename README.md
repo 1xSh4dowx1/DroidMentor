@@ -12,7 +12,7 @@ The application follows a **Bring Your Own Key (BYOK)** approach, allowing users
 * Delete conversations
 * Offline access to saved conversations
 * Gemini API integration
-* Secure storage of the API key
+* API key storage with DataStore
 * Error handling for network/API errors
 * About and Settings screens
 
