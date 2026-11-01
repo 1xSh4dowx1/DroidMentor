@@ -40,4 +40,5 @@
     <string name="settings_saved">Chave de API guardada.</string>
     <string name="settings_saved_key">Chave guardada: %1$s</string>
     <string name="settings_remove_key">Remover chave</string>
+    <string name="settings_error">Não foi possível atualizar a chave de API neste dispositivo. Tenta novamente.</string>
 </resources>

@@ -5,7 +5,9 @@ import com.example.core.ChatService
 import com.example.core.SettingsRepository
 import com.example.droidmentor.DroidMentorApp
 import com.example.droidmentor.data.chat.FakeChatService
-import com.example.droidmentor.data.settings.InMemorySettingsRepository
+import com.example.droidmentor.data.settings.AndroidKeystoreCipher
+import com.example.droidmentor.data.settings.DataStoreSettingsRepository
+import com.example.droidmentor.data.settings.settingsDataStore
 
 /**
  * Service locator for the app-wide dependencies.
@@ -13,7 +15,7 @@ import com.example.droidmentor.data.settings.InMemorySettingsRepository
  * Each feature owner adds its own dependency here (one property per feature):
  *  - A: ChatService (Milestone 2: fake, Milestone 3: Ktor/Gemini client)
  *  - B: ConversationRepository (Room)
- *  - C: SettingsRepository (Milestone 2: in-memory, Milestone 3: DataStore)
+ *  - C: SettingsRepository (Milestone 3: DataStore + Android Keystore)
  */
 interface AppContainer {
     val chatService: ChatService
@@ -21,10 +23,13 @@ interface AppContainer {
 }
 
 class DefaultAppContainer(
-    @Suppress("unused") private val appContext: Context,
+    private val appContext: Context,
 ) : AppContainer {
     override val chatService: ChatService = FakeChatService()
-    override val settingsRepository: SettingsRepository = InMemorySettingsRepository()
+    override val settingsRepository: SettingsRepository = DataStoreSettingsRepository(
+        dataStore = appContext.settingsDataStore,
+        cipher = AndroidKeystoreCipher(),
+    )
 }
 
 /** Shortcut to reach the container from any Context, e.g. inside a ViewModel factory. */

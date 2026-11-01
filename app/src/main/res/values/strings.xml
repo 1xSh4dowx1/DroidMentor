@@ -40,4 +40,5 @@
     <string name="settings_saved">API key saved.</string>
     <string name="settings_saved_key">Saved key: %1$s</string>
     <string name="settings_remove_key">Remove key</string>
+    <string name="settings_error">Could not update the API key on this device. Please try again.</string>
 </resources>

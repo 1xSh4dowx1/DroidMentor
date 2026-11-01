@@ -10,6 +10,7 @@ data class SettingsState(
     val apiKey: String = "",
     val savedApiKey: String? = null,
     val justSaved: Boolean = false,
+    val error: Boolean = false,
 ) {
     private val normalizedDraft: String? get() = normalizeApiKey(apiKey)
 

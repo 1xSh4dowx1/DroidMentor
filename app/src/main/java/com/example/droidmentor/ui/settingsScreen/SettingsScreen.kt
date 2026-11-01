@@ -111,6 +111,13 @@ private fun SettingsScreenContent(
                 onClick = onSave,
                 enabled = state.canSave,
             )
+            if (state.error) {
+                Text(
+                    text = stringResource(R.string.settings_error),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             if (state.savedApiKey != null) {
                 Text(
                     text = if (state.justSaved) {
@@ -150,6 +157,20 @@ private fun SettingsScreenSavedPreview() {
     DroidMentorTheme {
         SettingsScreenContent(
             state = SettingsState(apiKey = key, savedApiKey = key),
+            onApiKeyChange = {},
+            onSave = {},
+            onClear = {},
+            onBack = {},
+        )
+    }
+}
+
+@Preview(name = "Error", showBackground = true)
+@Composable
+private fun SettingsScreenErrorPreview() {
+    DroidMentorTheme {
+        SettingsScreenContent(
+            state = SettingsState(apiKey = "AIzaExampleKey1234567890abcdef", error = true),
             onApiKeyChange = {},
             onSave = {},
             onClear = {},

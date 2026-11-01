@@ -9,13 +9,14 @@ import androidx.lifecycle.viewModelScope
 import com.example.core.SettingsRepository
 import com.example.core.normalizeApiKey
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 /**
  * Holds the Settings screen state across rotation. The key lives only here and in the
  * repository: it is never put in a saved-state Bundle, a log or a navigation argument.
  *
- * TODO(C, milestone 3): the DataStore implementation can throw IOException, so [save] and
- *  [clear] will need to surface a failure state.
+ * Writing the key can fail with [IOException] (DataStore or Keystore), which is shown as an
+ * error message instead of crashing the app.
  */
 class SettingsViewModel(
     private val repository: SettingsRepository,
@@ -36,21 +37,29 @@ class SettingsViewModel(
     }
 
     fun onApiKeyChange(text: String) {
-        state = state.copy(apiKey = text, justSaved = false)
+        state = state.copy(apiKey = text, justSaved = false, error = false)
     }
 
     fun save() {
         val key = normalizeApiKey(state.apiKey) ?: return
         viewModelScope.launch {
-            repository.saveApiKey(key)
-            state = state.copy(apiKey = key, savedApiKey = key, justSaved = true)
+            state = try {
+                repository.saveApiKey(key)
+                state.copy(apiKey = key, savedApiKey = key, justSaved = true, error = false)
+            } catch (e: IOException) {
+                state.copy(error = true)
+            }
         }
     }
 
     fun clear() {
         viewModelScope.launch {
-            repository.clearApiKey()
-            state = SettingsState()
+            state = try {
+                repository.clearApiKey()
+                SettingsState()
+            } catch (e: IOException) {
+                state.copy(error = true)
+            }
         }
     }
 
