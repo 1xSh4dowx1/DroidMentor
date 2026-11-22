@@ -1,12 +1,8 @@
 package com.example.droidmentor.navigation
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -14,13 +10,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.droidmentor.R
 import com.example.droidmentor.container.appContainer
 import com.example.droidmentor.ui.aboutScreen.AboutScreen
 import com.example.droidmentor.ui.activeChatScreen.ActiveChatScreen
 import com.example.droidmentor.ui.activeChatScreen.ActiveChatViewModel
-import com.example.droidmentor.ui.common.MyCustomButton
-import com.example.droidmentor.ui.common.PlaceholderScreen
+import com.example.droidmentor.ui.chatHistoryScreen.ChatHistoryScreen
+import com.example.droidmentor.ui.chatHistoryScreen.ChatHistoryViewModel
 import com.example.droidmentor.ui.settingsScreen.SettingsScreen
 import com.example.droidmentor.ui.settingsScreen.SettingsViewModel
 import com.example.droidmentor.ui.titleScreen.TitleScreen
@@ -52,22 +47,14 @@ fun AppNavHost(
         }
 
         composable(Routes.CHAT_HISTORY) {
-            // TODO(B): replace this placeholder with the real ChatHistoryScreen.
-            PlaceholderScreen(
-                title = stringResource(R.string.chat_history_title),
+            val repository = LocalContext.current.appContainer.conversationRepository
+            val vm: ChatHistoryViewModel = viewModel(factory = ChatHistoryViewModel.Factory(repository))
+            ChatHistoryScreen(
+                viewModel = vm,
                 onBack = { navController.popBackStack() },
-            ) {
-                MyCustomButton(
-                    text = stringResource(R.string.chat_history_new_chat),
-                    icon = Icons.Default.Add,
-                    onClick = { navController.navigate(Routes.activeChat()) },
-                )
-                MyCustomButton(
-                    text = stringResource(R.string.chat_history_open_demo),
-                    icon = Icons.Default.ChatBubble,
-                    onClick = { navController.navigate(Routes.activeChat(chatId = 1L)) },
-                )
-            }
+                onNewChat = { navController.navigate(Routes.activeChat()) },
+                onOpenChat = { chatId -> navController.navigate(Routes.activeChat(chatId)) },
+            )
         }
 
         composable(

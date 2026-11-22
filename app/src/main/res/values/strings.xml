@@ -11,10 +11,17 @@
     <string name="title_settings">Settings</string>
     <string name="title_about">About</string>
 
-    <!-- Chat History (placeholder) -->
+    <!-- Chat History -->
     <string name="chat_history_title">Chat History</string>
     <string name="chat_history_new_chat">New chat</string>
-    <string name="chat_history_open_demo">Open demo chat</string>
+    <string name="chat_history_empty">No conversations yet. Start a new one!</string>
+    <string name="chat_history_untitled">New conversation</string>
+    <string name="chat_history_delete">Delete conversation</string>
+    <string name="chat_history_delete_title">Delete this conversation?</string>
+    <string name="chat_history_delete_message">The conversation and all its messages will be removed. This cannot be undone.</string>
+    <string name="chat_history_delete_confirm">Delete</string>
+    <string name="chat_history_cancel">Cancel</string>
+    <string name="chat_history_error">Could not update your conversations. Please try again.</string>
 
     <!-- Active Chat -->
     <string name="active_chat_title">Chat</string>
