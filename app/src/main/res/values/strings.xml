@@ -3,6 +3,7 @@
 
     <!-- Common -->
     <string name="nav_back">Back</string>
+    <string name="error_offline">No internet connection. New messages to the mentor are unavailable for now, but you can still read your saved conversations.</string>
     <string name="placeholder_coming_soon">Coming soon…</string>
 
     <!-- Title -->

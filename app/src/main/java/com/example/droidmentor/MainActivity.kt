@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.example.droidmentor.navigation.AppNavHost
+import com.example.droidmentor.navigation.AppRoot
 import com.example.droidmentor.ui.theme.DroidMentorTheme
 
 class MainActivity : ComponentActivity() {
@@ -13,7 +13,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             DroidMentorTheme {
-                AppNavHost()
+                AppRoot()
             }
         }
     }

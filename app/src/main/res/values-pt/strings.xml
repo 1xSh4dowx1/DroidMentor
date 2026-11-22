@@ -3,6 +3,7 @@
 
     <!-- Common -->
     <string name="nav_back">Voltar</string>
+    <string name="error_offline">Sem ligação à internet. Não é possível enviar novas mensagens ao mentor neste momento, mas podes continuar a ler as tuas conversas guardadas.</string>
     <string name="placeholder_coming_soon">Em breve…</string>
 
     <!-- Title -->
