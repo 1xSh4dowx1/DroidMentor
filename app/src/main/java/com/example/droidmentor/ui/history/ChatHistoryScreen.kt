@@ -150,7 +150,8 @@ private fun ConversationRow(
         headlineContent = {
             Text(
                 text = conversation.title.ifBlank { stringResource(R.string.chat_history_untitled) },
-                maxLines = 1,
+                // Two lines fit the model's short titles (cut at 30 characters); the ellipsis is only a safety net
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         },

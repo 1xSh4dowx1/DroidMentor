@@ -21,7 +21,12 @@ class ActiveChatActivity : BaseActivity() {
     private val container by lazy { appContainer }
 
     private val viewModel by viewModels<ActiveChatViewModel> {
-        ActiveChatViewModel.Factory(container.chatService)
+        ActiveChatViewModel.Factory(
+            service = container.chatService,
+            conversations = container.conversationRepository,
+            lastChats = container.lastChatStore,
+            chatId = chatId,
+        )
     }
 
     /** The conversation to display, or null for a new one. */
@@ -32,9 +37,7 @@ class ActiveChatActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        // Remember which conversation is open, so the app can reopen it after being closed.
-        // (A new conversation has no id yet: the chat code saves it once it creates it.)
-        lifecycleScope.launch { container.lastChatStore.setLastChatId(chatId) }
+        // The ViewModel remembers which conversation is open, so the app can reopen it after being closed
         setContent {
             DroidMentorTheme {
                 // Leaving the conversation, with the back arrow or the system back, forgets it

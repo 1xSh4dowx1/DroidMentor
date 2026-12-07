@@ -26,14 +26,10 @@ class SettingsViewModel(
     var state by mutableStateOf(SettingsState())
         private set
 
+    // The saved key never goes back into the text field: the screen only shows it masked
     init {
         viewModelScope.launch {
-            val saved = repository.getApiKey()
-            state = state.copy(
-                // Do not overwrite something the user already started typing.
-                apiKey = state.apiKey.ifEmpty { saved.orEmpty() },
-                savedApiKey = saved,
-            )
+            state = state.copy(savedApiKey = repository.getApiKey())
         }
     }
 
@@ -46,7 +42,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             state = try {
                 repository.saveApiKey(key)
-                state.copy(apiKey = key, savedApiKey = key, justSaved = true, error = false)
+                state.copy(apiKey = "", savedApiKey = key, justSaved = true, error = false)
             } catch (e: IOException) {
                 state.copy(error = true)
             }

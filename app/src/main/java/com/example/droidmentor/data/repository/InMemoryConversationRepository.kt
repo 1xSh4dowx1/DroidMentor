@@ -53,6 +53,12 @@ class InMemoryConversationRepository(
         }
     }
 
+    override suspend fun setTitle(conversationId: Long, title: String) {
+        synchronized(lock) {
+            entries[conversationId]?.let { it.conversation = it.conversation.copy(title = title) }
+        }
+    }
+
     override suspend fun deleteMessagesFrom(conversationId: Long, position: Int) {
         synchronized(lock) {
             require(position >= 0) { "position must not be negative" }

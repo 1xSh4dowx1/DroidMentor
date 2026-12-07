@@ -1,6 +1,6 @@
 package com.example.core
 
-private const val MASK_CHAR = '•'
+private const val MASK = "…"
 private const val VISIBLE_SUFFIX = 4
 private const val MIN_LENGTH_TO_SHOW_SUFFIX = 12
 
@@ -13,12 +13,9 @@ fun normalizeApiKey(raw: String): String? =
     raw.filterNot { it.isWhitespace() }.ifEmpty { null }
 
 /**
- * Display-safe version of [apiKey]: only the last few characters are shown, and only when the
- * key is long enough for that to reveal very little. Never log or display the full key.
+ * Display-safe version of [apiKey], like "…abcd": only the last few characters are shown, and only
+ * when the key is long enough for that to reveal very little. The mask has the same size for every
+ * key, so it does not reveal the key's length either. Never log or display the full key.
  */
 fun maskApiKey(apiKey: String): String =
-    if (apiKey.length < MIN_LENGTH_TO_SHOW_SUFFIX) {
-        MASK_CHAR.toString().repeat(apiKey.length)
-    } else {
-        MASK_CHAR.toString().repeat(apiKey.length - VISIBLE_SUFFIX) + apiKey.takeLast(VISIBLE_SUFFIX)
-    }
+    if (apiKey.length < MIN_LENGTH_TO_SHOW_SUFFIX) MASK else MASK + apiKey.takeLast(VISIBLE_SUFFIX)

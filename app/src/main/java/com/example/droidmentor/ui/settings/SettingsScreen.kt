@@ -156,7 +156,7 @@ private fun SettingsScreenSavedPreview() {
     val key = "AIzaExampleKey1234567890abcdef"
     DroidMentorTheme {
         SettingsScreenContent(
-            state = SettingsState(apiKey = key, savedApiKey = key),
+            state = SettingsState(savedApiKey = key),
             onApiKeyChange = {},
             onSave = {},
             onClear = {},

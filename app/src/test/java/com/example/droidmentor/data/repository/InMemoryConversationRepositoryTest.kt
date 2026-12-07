@@ -73,6 +73,24 @@ class InMemoryConversationRepositoryTest {
     }
 
     @Test
+    fun `setTitle replaces the title without changing the timestamp`() = runBlocking {
+        val id = repository.createConversation()
+        repository.addMessage(id, user("What is a ViewModel?"))
+        val before = repository.getConversations().single()
+        now = 5_000L
+
+        repository.setTitle(id, "ViewModel basics")
+
+        assertEquals(before.copy(title = "ViewModel basics"), repository.getConversations().single())
+    }
+
+    @Test
+    fun `setTitle on an unknown conversation is ignored`() = runBlocking {
+        repository.setTitle(42L, "nothing")
+        assertTrue(repository.getConversations().isEmpty())
+    }
+
+    @Test
     fun `deleteMessagesFrom removes that message and everything after it`() = runBlocking {
         val id = repository.createConversation()
         repository.addMessage(id, user("q1"))

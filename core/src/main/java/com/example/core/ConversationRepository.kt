@@ -31,6 +31,12 @@ interface ConversationRepository {
     suspend fun addMessage(conversationId: Long, message: ChatMessage)
 
     /**
+     * Replaces the title of a conversation (used for the short title summarized by the model).
+     * Does not count as an update, so the conversation keeps its place in the list. Unknown ids are ignored.
+     */
+    suspend fun setTitle(conversationId: Long, title: String)
+
+    /**
      * Deletes the message at [position] and every message after it (used when the user edits a
      * message: the new exchange is then added with [addMessage]). Deleting from position 0 also clears
      * the title so it is derived again. A [position] past the end does nothing.

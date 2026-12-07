@@ -15,3 +15,5 @@
 .claude
 local.properties
 .idea
+# Local screenshots for debugging, never committed
+/app/src/main/java/com/example/droidmentor/problem/

@@ -26,7 +26,9 @@ import kotlinx.serialization.json.Json
 import java.io.IOException
 
 /** "latest" follows Google's current Flash model, so the app keeps working when versions retire. */
-internal const val GEMINI_MODEL = "gemini-flash-latest"
+// "-latest" aliases always point to the current model, so they never get retired (a fixed version
+// like gemini-2.5-flash-lite does, and then answers 404). Lite is the least overloaded (fewer 503).
+internal const val GEMINI_MODEL = "gemini-flash-lite-latest"
 internal const val GEMINI_URL =
     "https://generativelanguage.googleapis.com/v1beta/models/$GEMINI_MODEL:generateContent"
 
@@ -35,7 +37,8 @@ internal const val MENTOR_PERSONA =
     "You are DroidMentor, a senior Android engineer mentoring a developer. Give sound, " +
         "up-to-date advice on Android development best practices (Kotlin, Jetpack Compose, " +
         "architecture, testing, performance). Be concise, explain the why, and show short code " +
-        "examples when they help. Answer in the language the user writes in."
+        "examples when they help. Answer in the language the user writes in; when it is " +
+        "Portuguese, use European Portuguese (Portugal), never Brazilian Portuguese."
 
 /** Gemini answers can take a while, so the request may take up to a minute. */
 private const val CONNECT_TIMEOUT_MILLIS = 10_000L

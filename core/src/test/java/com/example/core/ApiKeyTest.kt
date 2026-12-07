@@ -30,14 +30,17 @@ class ApiKeyTest {
 
     @Test
     fun `mask hides everything except the last four characters of a long key`() {
-        val masked = maskApiKey("AIzaSyExample123456")
-        assertEquals("•••••••••••••••3456", masked)
-        assertEquals("AIzaSyExample123456".length, masked.length)
+        assertEquals("…3456", maskApiKey("AIzaSyExample123456"))
+    }
+
+    @Test
+    fun `mask does not reveal the length of the key`() {
+        assertEquals(maskApiKey("AIzaSyExample123456").length, maskApiKey("AIzaSyExample1234567890abcdef").length)
     }
 
     @Test
     fun `mask hides a short key completely`() {
-        assertEquals("•••••", maskApiKey("abcde"))
+        assertEquals("…", maskApiKey("abcde"))
     }
 
     @Test
