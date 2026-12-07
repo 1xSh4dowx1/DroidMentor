@@ -30,10 +30,60 @@ enum class AppTheme {
     MIDNIGHT
 }
 
+private val BrandLightColorScheme = lightColorScheme(
+    primary = BrandLightPrimary,
+    onPrimary = BrandLightOnPrimary,
+    primaryContainer = BrandLightPrimaryContainer,
+    onPrimaryContainer = BrandLightOnPrimaryContainer,
+    secondary = BrandLightSecondary,
+    onSecondary = BrandLightOnSecondary,
+    secondaryContainer = BrandLightSecondaryContainer,
+    onSecondaryContainer = BrandLightOnSecondaryContainer,
+    tertiary = BrandLightTertiary,
+    onTertiary = BrandLightOnTertiary,
+    tertiaryContainer = BrandLightTertiaryContainer,
+    onTertiaryContainer = BrandLightOnTertiaryContainer,
+    background = BrandLightBackground,
+    onBackground = BrandLightOnBackground,
+    surface = BrandLightBackground,
+    onSurface = BrandLightOnBackground,
+    surfaceVariant = BrandLightSurfaceVariant,
+    onSurfaceVariant = BrandLightOnSurfaceVariant,
+    outline = BrandLightOutline,
+    outlineVariant = BrandLightOutlineVariant,
+    surfaceContainerLowest = BrandLightSurfaceContainerLowest,
+    surfaceContainerLow = BrandLightSurfaceContainerLow,
+    surfaceContainer = BrandLightSurfaceContainer,
+    surfaceContainerHigh = BrandLightSurfaceContainerHigh,
+    surfaceContainerHighest = BrandLightSurfaceContainerHighest,
+)
+
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = BrandDarkPrimary,
+    onPrimary = BrandDarkOnPrimary,
+    primaryContainer = BrandDarkPrimaryContainer,
+    onPrimaryContainer = BrandDarkOnPrimaryContainer,
+    secondary = BrandDarkSecondary,
+    onSecondary = BrandDarkOnSecondary,
+    secondaryContainer = BrandDarkSecondaryContainer,
+    onSecondaryContainer = BrandDarkOnSecondaryContainer,
+    tertiary = BrandDarkTertiary,
+    onTertiary = BrandDarkOnTertiary,
+    tertiaryContainer = BrandDarkTertiaryContainer,
+    onTertiaryContainer = BrandDarkOnTertiaryContainer,
+    background = BrandDarkBackground,
+    onBackground = BrandDarkOnBackground,
+    surface = BrandDarkBackground,
+    onSurface = BrandDarkOnBackground,
+    surfaceVariant = BrandDarkSurfaceVariant,
+    onSurfaceVariant = BrandDarkOnSurfaceVariant,
+    outline = BrandDarkOutline,
+    outlineVariant = BrandDarkOutlineVariant,
+    surfaceContainerLowest = BrandDarkSurfaceContainerLowest,
+    surfaceContainerLow = BrandDarkSurfaceContainerLow,
+    surfaceContainer = BrandDarkSurfaceContainer,
+    surfaceContainerHigh = BrandDarkSurfaceContainerHigh,
+    surfaceContainerHighest = BrandDarkSurfaceContainerHighest,
 )
 
 private val OceanColorScheme = lightColorScheme(
@@ -80,8 +130,8 @@ val themeColorSchemes: Map<AppTheme, ColorScheme> = mapOf(
 fun DroidMentorTheme(
     theme: AppTheme = AppTheme.SYSTEM,
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+ (AppTheme.SYSTEM)
-    dynamicColor: Boolean = true,
+    // Dynamic color (Android 12+) follows the wallpaper; off so the app keeps the icon's palette
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when (theme) {
@@ -91,7 +141,7 @@ fun DroidMentorTheme(
                 if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
             }
             darkTheme -> DarkColorScheme
-            else -> OceanColorScheme
+            else -> BrandLightColorScheme
         }
         AppTheme.DARK -> DarkColorScheme
         AppTheme.OCEAN -> OceanColorScheme

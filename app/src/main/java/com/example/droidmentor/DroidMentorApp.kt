@@ -1,8 +1,8 @@
 package com.example.droidmentor
 
 import android.app.Application
-import com.example.droidmentor.container.AppContainer
-import com.example.droidmentor.container.DefaultAppContainer
+import com.example.droidmentor.preferences.AppContainer
+import com.example.droidmentor.preferences.DefaultAppContainer
 
 /**
  * Application class used as the service locator (Hilt/Dagger are not allowed in this project).

@@ -2,10 +2,60 @@ package com.example.droidmentor.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Default (Dark)
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+// Brand (taken from the launcher icon: navy background, lavender robot, gold star)
+val BrandNavy = Color(0xFF0C1735)
+val BrandLavender = Color(0xFFC1C3EA)
+val BrandGold = Color(0xFFDDBB74)
+
+// Brand (Light)
+val BrandLightPrimary = Color(0xFF2B3270)
+val BrandLightOnPrimary = Color.White
+val BrandLightPrimaryContainer = Color(0xFFDFE0FF)
+val BrandLightOnPrimaryContainer = BrandNavy
+val BrandLightSecondary = Color(0xFF5D5992)
+val BrandLightOnSecondary = Color.White
+val BrandLightSecondaryContainer = Color(0xFFE5DFFF)
+val BrandLightOnSecondaryContainer = Color(0xFF1A1548)
+val BrandLightTertiary = Color(0xFF7A5A14)
+val BrandLightOnTertiary = Color.White
+val BrandLightTertiaryContainer = Color(0xFFFFDEA1)
+val BrandLightOnTertiaryContainer = Color(0xFF261900)
+val BrandLightBackground = Color(0xFFFBF8FF)
+val BrandLightOnBackground = Color(0xFF1A1B2C)
+val BrandLightSurfaceVariant = Color(0xFFE3E1F0)
+val BrandLightOnSurfaceVariant = Color(0xFF46475A)
+val BrandLightOutline = Color(0xFF777889)
+val BrandLightOutlineVariant = Color(0xFFC7C5D6)
+val BrandLightSurfaceContainerLowest = Color.White
+val BrandLightSurfaceContainerLow = Color(0xFFF5F2FC)
+val BrandLightSurfaceContainer = Color(0xFFEFECF7)
+val BrandLightSurfaceContainerHigh = Color(0xFFE9E7F2)
+val BrandLightSurfaceContainerHighest = Color(0xFFE3E1EC)
+
+// Brand (Dark)
+val BrandDarkPrimary = BrandLavender
+val BrandDarkOnPrimary = BrandNavy
+val BrandDarkPrimaryContainer = Color(0xFF3A3F73)
+val BrandDarkOnPrimaryContainer = Color(0xFFE1E0F9)
+val BrandDarkSecondary = Color(0xFF9D96C9)
+val BrandDarkOnSecondary = BrandNavy
+val BrandDarkSecondaryContainer = Color(0xFF2E3460)
+val BrandDarkOnSecondaryContainer = Color(0xFFE1E0F9)
+val BrandDarkTertiary = BrandGold
+val BrandDarkOnTertiary = Color(0xFF2A1F00)
+val BrandDarkTertiaryContainer = Color(0xFF5A4516)
+val BrandDarkOnTertiaryContainer = Color(0xFFFBDFA6)
+val BrandDarkBackground = BrandNavy
+val BrandDarkOnBackground = Color(0xFFE6E5F3)
+val BrandDarkSurfaceVariant = Color(0xFF232C52)
+val BrandDarkOnSurfaceVariant = Color(0xFFC4C6DD)
+val BrandDarkOutline = Color(0xFF8E92AE)
+val BrandDarkOutlineVariant = Color(0xFF3A4166)
+val BrandDarkSurfaceContainerLowest = Color(0xFF070F27)
+val BrandDarkSurfaceContainerLow = Color(0xFF111C3D)
+val BrandDarkSurfaceContainer = Color(0xFF152045)
+val BrandDarkSurfaceContainerHigh = Color(0xFF1C2750)
+val BrandDarkSurfaceContainerHighest = Color(0xFF232E5A)
 
 // Ocean
 val OceanPrimary = Color(0xFF006A8E)

@@ -29,7 +29,11 @@
     <string name="active_chat_empty">Ask the mentor anything about Android development.</string>
     <string name="active_chat_input_hint">Ask the mentor…</string>
     <string name="active_chat_send">Send</string>
-    <string name="active_chat_error">Error: %1$s</string>
+    <string name="active_chat_error_unauthenticated">The API key is missing or invalid. Check it in Settings.</string>
+    <string name="active_chat_error_no_connectivity">Could not reach the mentor. Check your connection and try again.</string>
+    <string name="active_chat_error_rate_limit">Too many requests. Please wait a moment and try again.</string>
+    <string name="active_chat_error_unavailable">The mentor is unavailable right now. Please try again later.</string>
+    <string name="active_chat_error_unexpected">Something unexpected went wrong. Please try again.</string>
     <string name="active_chat_dismiss">Dismiss</string>
 
     <!-- About -->

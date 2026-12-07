@@ -8,6 +8,6 @@ package com.example.core
  * user prompt as the last entry. Build it with [buildPayload].
  */
 interface ChatService {
-    /** Returns the mentor's reply. Implementations may throw to signal network/API errors. */
+    /** Returns the mentor's reply. Throws a [ChatServiceException] when the model cannot answer. */
     suspend fun send(contents: List<ChatMessage>): ChatMessage
 }
