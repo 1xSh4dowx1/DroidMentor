@@ -1,8 +1,10 @@
 package com.example.core
 
+import kotlinx.coroutines.flow.Flow
+
 /**
  * Contract between the chat features and wherever conversations are stored.
- * Milestone 3 (now): in-memory implementation. Next: Room implementation behind the same interface.
+ * Implemented with Room in the app, and in memory for the unit tests.
  *
  * Messages of a conversation are ordered; the position of a message is its index in that order,
  * which is what the "edit a message" feature uses to drop everything after it.
@@ -13,6 +15,13 @@ package com.example.core
 interface ConversationRepository {
     /** All conversations, most recently updated first. */
     suspend fun getConversations(): List<Conversation>
+
+    /**
+     * The conversations, most recently updated first, emitted again every time they change (so
+     * Chat History stays up to date with changes made in Active Chat). Storage failures end the
+     * flow with an [java.io.IOException].
+     */
+    val conversations: Flow<List<Conversation>>
 
     /** Creates an empty conversation and returns its id. */
     suspend fun createConversation(): Long

@@ -1,58 +1,61 @@
 package com.example.droidmentor.ui.history
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.core.Conversation
 import com.example.core.ConversationRepository
 import com.example.droidmentor.ui.common.BaseViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
 
 /**
- * Holds the conversation list. The screen calls [refresh] every time it comes to the foreground,
- * so conversations created or changed in Active Chat show up when the user goes back.
+ * Holds the conversation list. It is computed from the observable list of conversations, so the
+ * screen stays up to date with changes made elsewhere (e.g. a conversation created or renamed in
+ * Active Chat, or one deleted here).
  */
 class ChatHistoryViewModel(
     private val repository: ConversationRepository,
 ) : BaseViewModel() {
 
-    var state by mutableStateOf(ChatHistoryState())
-        private set
+    private val _state = MutableStateFlow(ChatHistoryState())
 
-    fun refresh() {
+    /** The state of the screen. */
+    val state: StateFlow<ChatHistoryState> = _state.asStateFlow()
+
+    init {
         viewModelScope.launch {
-            state = try {
-                state.copy(conversations = repository.getConversations(), isLoading = false, error = false)
+            try {
+                repository.conversations.collect { conversations ->
+                    _state.update { it.copy(conversations = conversations, isLoading = false) }
+                }
             } catch (e: IOException) {
-                state.copy(isLoading = false, error = true)
+                _state.update { it.copy(isLoading = false, error = true) }
             }
         }
     }
 
     fun requestDelete(conversation: Conversation) {
-        state = state.copy(pendingDelete = conversation)
+        _state.update { it.copy(pendingDelete = conversation) }
     }
 
     fun cancelDelete() {
-        state = state.copy(pendingDelete = null)
+        _state.update { it.copy(pendingDelete = null) }
     }
 
+    /** Deletes the conversation awaiting confirmation; the list is updated by the observation. */
     fun confirmDelete() {
-        val target = state.pendingDelete ?: return
+        val target = _state.value.pendingDelete ?: return
+        _state.update { it.copy(pendingDelete = null) }
         viewModelScope.launch {
-            state = try {
+            try {
                 repository.deleteConversation(target.id)
-                state.copy(
-                    conversations = state.conversations.filterNot { it.id == target.id },
-                    pendingDelete = null,
-                    error = false,
-                )
             } catch (e: IOException) {
-                state.copy(pendingDelete = null, error = true)
+                _state.update { it.copy(error = true) }
             }
         }
     }

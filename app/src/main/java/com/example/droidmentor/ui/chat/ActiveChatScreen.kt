@@ -13,10 +13,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -24,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.core.ChatMessage
 import com.example.core.NoConnectivityException
 import com.example.core.OfflineException
@@ -52,9 +55,11 @@ fun ActiveChatScreen(
     onBack: () -> Unit,
 ) {
     ActiveChatScreenContent(
-        state = viewModel.state,
+        state = viewModel.state.collectAsStateWithLifecycle().value,
         onSend = viewModel::send,
+        onEdit = viewModel::edit,
         onDismissError = viewModel::dismissError,
+        onRetry = viewModel::retry,
         onBack = onBack,
     )
 }
@@ -65,7 +70,12 @@ private fun ActiveChatScreenContent(
     onSend: (String) -> Unit,
     onDismissError: () -> Unit,
     onBack: () -> Unit,
+    onRetry: () -> Unit = {},
+    onEdit: (position: Int, newText: String) -> Unit = { _, _ -> },
 ) {
+    // The position of the message being edited; survives rotation like the input's draft
+    var editing by rememberSaveable { mutableStateOf<Int?>(null) }
+
     AppScaffold(
         title = stringResource(R.string.active_chat_title),
         onBack = onBack,
@@ -79,11 +89,18 @@ private fun ActiveChatScreenContent(
         ) {
             MessageList(
                 messages = state.messages,
+                // No editing while waiting for a reply
+                onEdit = if (state is ActiveChatState.Sending) null else { position -> editing = position },
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             )
             if (state is ActiveChatState.Error) {
-                ErrorBanner(text = errorText(state.error), onDismiss = onDismissError)
+                ErrorBanner(
+                    text = errorText(state.error),
+                    onDismiss = onDismissError,
+                    // Only a message without a reply can be sent again (not e.g. a failed load)
+                    onRetry = onRetry.takeIf { state.messages.lastOrNull()?.isUser == true },
+                )
             }
             InputBar(
                 enabled = state !is ActiveChatState.Sending,
@@ -92,11 +109,61 @@ private fun ActiveChatScreenContent(
             )
         }
     }
+
+    editing?.let { position ->
+        state.messages.getOrNull(position)?.let { message ->
+            EditMessageDialog(
+                initialText = message.text,
+                onConfirm = { newText ->
+                    editing = null
+                    onEdit(position, newText)
+                },
+                onDismiss = { editing = null },
+            )
+        }
+    }
+}
+
+/**
+ * Edits a message of the conversation. Confirming replaces it, and every message after it, with
+ * the edited message and the model's new reply.
+ */
+@Composable
+private fun EditMessageDialog(
+    initialText: String,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var text by rememberSaveable { mutableStateOf(initialText) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.active_chat_edit_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = stringResource(R.string.active_chat_edit_warning),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                OutlinedTextField(value = text, onValueChange = { text = it }, maxLines = 6)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(text) }, enabled = text.isNotBlank()) {
+                Text(stringResource(R.string.active_chat_send))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.active_chat_edit_cancel))
+            }
+        },
+    )
 }
 
 @Composable
 private fun MessageList(
     messages: List<ChatMessage>,
+    onEdit: ((position: Int) -> Unit)?,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
@@ -123,7 +190,13 @@ private fun MessageList(
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        items(messages) { MessageBubble(it) }
+        itemsIndexed(messages) { position, message ->
+            MessageBubble(
+                message = message,
+                onEdit = if (message.isUser && onEdit != null) ({ onEdit(position) }) else null,
+                onEditLabel = stringResource(R.string.active_chat_edit),
+            )
+        }
     }
 }
 
@@ -171,7 +244,7 @@ private fun InputBar(
 }
 
 @Composable
-private fun ErrorBanner(text: String, onDismiss: () -> Unit) {
+private fun ErrorBanner(text: String, onDismiss: () -> Unit, onRetry: (() -> Unit)?) {
     Surface(
         color = MaterialTheme.colorScheme.errorContainer,
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
@@ -186,6 +259,15 @@ private fun ErrorBanner(text: String, onDismiss: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
+            if (onRetry != null) {
+                Text(
+                    text = stringResource(R.string.active_chat_retry),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier
+                        .clickable(onClick = onRetry)
+                        .padding(8.dp),
+                )
+            }
             Text(
                 text = stringResource(R.string.active_chat_dismiss),
                 style = MaterialTheme.typography.labelLarge,

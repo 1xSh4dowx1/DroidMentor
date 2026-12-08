@@ -84,7 +84,7 @@ class ActiveChatViewModelTest {
         vm.send(TITLE_QUESTION)
 
         assertEquals(TITLE_QUESTION, conversations.getConversations().single().title)
-        assertTrue(vm.state is ActiveChatState.Idle)
+        assertTrue(vm.state.value is ActiveChatState.Idle)
     }
 
     @Test
@@ -106,7 +106,64 @@ class ActiveChatViewModelTest {
 
         val saved = conversations.getConversations().single()
         assertEquals(listOf(ChatMessage("Are you there?", isUser = true)), conversations.getMessages(saved.id))
-        assertTrue(vm.state is ActiveChatState.Error)
+        assertTrue(vm.state.value is ActiveChatState.Error)
+    }
+
+    @Test
+    fun `retry sends the unanswered message again without saving it twice`() = runBlocking {
+        var down = true
+        val flaky = object : ChatService {
+            override suspend fun send(contents: List<ChatMessage>) =
+                if (down) throw ServiceUnavailableException("overloaded")
+                else ChatMessage("echo: ${contents.last().text}", isUser = false)
+        }
+        val vm = viewModel(service = flaky)
+        vm.send("Are you there?")
+        down = false
+
+        vm.retry()
+
+        val expected = listOf(ChatMessage("Are you there?", isUser = true), ChatMessage("echo: Are you there?", isUser = false))
+        assertEquals(expected, conversations.getMessages(conversations.getConversations().single().id))
+        assertEquals(expected, vm.state.value.messages)
+        assertTrue(vm.state.value is ActiveChatState.Idle)
+    }
+
+    @Test
+    fun `editing a message replaces it and everything after it`() = runBlocking {
+        val vm = viewModel()
+        vm.send("first")
+        vm.send("second")
+
+        vm.edit(position = 2, newText = "second, edited")
+
+        val expected = listOf(
+            ChatMessage("first", isUser = true), ChatMessage("echo: first", isUser = false),
+            ChatMessage("second, edited", isUser = true), ChatMessage("echo: second, edited", isUser = false),
+        )
+        assertEquals(expected, conversations.getMessages(conversations.getConversations().single().id))
+        assertEquals(expected, vm.state.value.messages)
+    }
+
+    @Test
+    fun `editing the first message summarizes a new title`() = runBlocking {
+        val vm = viewModel()
+        vm.send("Something else")
+
+        vm.edit(position = 0, newText = TITLE_QUESTION)
+
+        assertEquals("ViewModel basics", conversations.getConversations().single().title)
+    }
+
+    @Test
+    fun `only the user's messages can be edited`() = runBlocking {
+        val vm = viewModel()
+        vm.send("first")
+        val before = vm.state.value
+
+        vm.edit(position = 1, newText = "not mine")
+
+        assertEquals(before, vm.state.value)
     }
 
     @Test
@@ -117,7 +174,7 @@ class ActiveChatViewModelTest {
 
         val vm = viewModel(chatId = id)
 
-        assertEquals(conversations.getMessages(id), vm.state.messages)
+        assertEquals(conversations.getMessages(id), vm.state.value.messages)
         assertEquals(id, lastChats.id)
     }
 

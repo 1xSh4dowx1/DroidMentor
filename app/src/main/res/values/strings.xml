@@ -34,6 +34,11 @@
     <string name="active_chat_error_rate_limit">Too many requests. Please wait a moment and try again.</string>
     <string name="active_chat_error_unavailable">The mentor is unavailable right now. Please try again later.</string>
     <string name="active_chat_error_unexpected">Something unexpected went wrong. Please try again.</string>
+    <string name="active_chat_edit">Edit</string>
+    <string name="active_chat_edit_title">Edit message</string>
+    <string name="active_chat_edit_warning">The replies after this message will be replaced by a new one.</string>
+    <string name="active_chat_edit_cancel">Cancel</string>
+    <string name="active_chat_retry">Retry</string>
     <string name="active_chat_dismiss">Dismiss</string>
 
     <!-- About -->

@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.core.maskApiKey
 import com.example.droidmentor.R
 import com.example.droidmentor.ui.common.AppScaffold
@@ -42,7 +43,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     SettingsScreenContent(
-        state = viewModel.state,
+        state = viewModel.state.collectAsStateWithLifecycle().value,
         onApiKeyChange = viewModel::onApiKeyChange,
         onSave = viewModel::save,
         onClear = viewModel::clear,

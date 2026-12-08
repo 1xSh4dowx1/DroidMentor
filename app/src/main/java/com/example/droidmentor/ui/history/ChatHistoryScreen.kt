@@ -27,7 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.core.Conversation
 import com.example.droidmentor.R
 import com.example.droidmentor.ui.common.AppScaffold
@@ -44,13 +44,8 @@ fun ChatHistoryScreen(
     onOpenChat: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Reload every time the screen is shown again, e.g. after coming back from Active Chat.
-    LifecycleResumeEffect(viewModel) {
-        viewModel.refresh()
-        onPauseOrDispose { }
-    }
     ChatHistoryContent(
-        state = viewModel.state,
+        state = viewModel.state.collectAsStateWithLifecycle().value,
         onBack = onBack,
         onNewChat = onNewChat,
         onOpenChat = onOpenChat,

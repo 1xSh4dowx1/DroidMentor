@@ -1,6 +1,7 @@
 package com.example.droidmentor.data.repository
 
 import com.example.core.ChatMessage
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -18,6 +19,18 @@ class InMemoryConversationRepositoryTest {
     @Test
     fun `starts empty`() = runBlocking {
         assertTrue(repository.getConversations().isEmpty())
+    }
+
+    @Test
+    fun `the conversations flow emits the list again after every change`() = runBlocking {
+        val id = repository.createConversation()
+        assertEquals(listOf(""), repository.conversations.first().map { it.title })
+
+        repository.addMessage(id, user("hello"))
+        assertEquals(listOf("hello"), repository.conversations.first().map { it.title })
+
+        repository.deleteConversation(id)
+        assertTrue(repository.conversations.first().isEmpty())
     }
 
     @Test

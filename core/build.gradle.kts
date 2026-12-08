@@ -13,5 +13,7 @@ kotlin {
 }
 
 dependencies {
+    // The repositories' contracts expose flows, so their users need coroutines too
+    api(libs.kotlinx.coroutines.core)
     testImplementation(libs.junit)
 }

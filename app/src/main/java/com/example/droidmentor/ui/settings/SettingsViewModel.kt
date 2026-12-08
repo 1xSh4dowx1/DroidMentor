@@ -1,14 +1,15 @@
 package com.example.droidmentor.ui.settings
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.core.SettingsRepository
 import com.example.core.normalizeApiKey
 import com.example.droidmentor.ui.common.BaseViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -23,39 +24,42 @@ class SettingsViewModel(
     private val repository: SettingsRepository,
 ) : BaseViewModel() {
 
-    var state by mutableStateOf(SettingsState())
-        private set
+    private val _state = MutableStateFlow(SettingsState())
+
+    /** The state of the screen. */
+    val state: StateFlow<SettingsState> = _state.asStateFlow()
 
     // The saved key never goes back into the text field: the screen only shows it masked
     init {
         viewModelScope.launch {
-            state = state.copy(savedApiKey = repository.getApiKey())
+            val saved = repository.getApiKey()
+            _state.update { it.copy(savedApiKey = saved) }
         }
     }
 
     fun onApiKeyChange(text: String) {
-        state = state.copy(apiKey = text, justSaved = false, error = false)
+        _state.update { it.copy(apiKey = text, justSaved = false, error = false) }
     }
 
     fun save() {
-        val key = normalizeApiKey(state.apiKey) ?: return
+        val key = normalizeApiKey(_state.value.apiKey) ?: return
         viewModelScope.launch {
-            state = try {
+            try {
                 repository.saveApiKey(key)
-                state.copy(apiKey = "", savedApiKey = key, justSaved = true, error = false)
+                _state.update { it.copy(apiKey = "", savedApiKey = key, justSaved = true, error = false) }
             } catch (e: IOException) {
-                state.copy(error = true)
+                _state.update { it.copy(error = true) }
             }
         }
     }
 
     fun clear() {
         viewModelScope.launch {
-            state = try {
+            try {
                 repository.clearApiKey()
-                SettingsState()
+                _state.value = SettingsState()
             } catch (e: IOException) {
-                state.copy(error = true)
+                _state.update { it.copy(error = true) }
             }
         }
     }
